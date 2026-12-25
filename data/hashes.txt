@@ -1,0 +1,5 @@
+# format hash then score then label score defaults to 90 if skipped
+# works with sha256 and md5 lines starting with hash get ignored
+# standard eicar test hashes only no actual payload so defender doesnt flag it
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f;100;EICAR-Test-File
+44d88612fea8a8f36de82e1278abb02f;100;EICAR-Test-File-MD5

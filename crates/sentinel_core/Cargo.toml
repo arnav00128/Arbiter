@@ -1,0 +1,21 @@
+[package]
+name = "sentinel_core"
+version = "0.5.0"
+edition = "2021"
+description = "Small native hashing and PE triage library for Sentinel"
+license = "MIT"
+
+[lib]
+name = "sentinel_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+sha2 = "0.10"
+md-5 = "0.10"
+walkdir = "2.5"
+# todo add rayon 1 10 when parallel scan in walker rs is ready
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true

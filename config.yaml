@@ -1,0 +1,29 @@
+# basic config for sentinel user mode scanner
+
+paths:
+  hashes_file: data/hashes.txt
+  rules_dir: rules
+  quarantine_dir: data/quarantine
+  history_db: data/history.db
+
+limits:
+  max_file_size_mb: 50
+  pe_read_bytes: 262144  # grab up to 256kb for pe section check
+
+thresholds:
+  entropy_high: 7.4
+  notice: 40
+  warning: 60
+  alert: 80
+
+ignore_dirs:
+  - .git
+  - __pycache__
+  - node_modules
+  - "$recycle.bin"
+  - system volume information
+  - recovery
+
+# used once watcher py is done
+watch_folders:
+  - ~/Downloads

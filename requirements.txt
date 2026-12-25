@@ -1,0 +1,9 @@
+pyyaml>=6.0
+pytest>=7.4
+
+# optional scanner skips yara if its missng
+yara-python>=4.3
+
+# needed later for phase 2
+# watchdog>=3.0
+# requests>=2.31

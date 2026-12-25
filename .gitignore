@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+crates/sentinel_core/target/
+data/quarantine/
+data/history.db
+samples/*.com
+samples/*.exe
+samples/eicar*
