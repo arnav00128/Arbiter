@@ -4,6 +4,8 @@ from pathlib import Path
 from sentinel import __version__, native
 from sentinel.config import load_config, resolve_path
 from sentinel.hash_db import HashDB
+from sentinel.history import recent_scans, save_scan
+from sentinel.reporter import write_html, write_json
 from sentinel.scanner import Scanner
 from sentinel.yara_scan import YaraScanner
 
@@ -22,14 +24,19 @@ def _build_parser() -> argparse.ArgumentParser:
     scan.add_argument("path", help="Target file or folder")
     scan.add_argument("--no-yara", action="store_true", help="Skip YARA rule matching")
     scan.add_argument("--all", action="store_true", help="Print clean files too")
+    scan.add_argument("--json", metavar="FILE", help="Write scan report as JSON")
+    scan.add_argument("--html", metavar="FILE", help="Write scan report as HTML")
+    scan.add_argument("--save", action="store_true", help="Save scan to history DB")
 
     sub.add_parser("info", help="Show backend status (native lib, hash db, yara)")
+
+    history = sub.add_parser("history", help="View past scans from SQLite")
+    history.add_argument("--limit", type=int, default=20, help="Max scans to show")
 
     # phase 2 stubs so cli layout is already there
     watch = sub.add_parser("watch", help="Real-time folder watch (TODO)")
     watch.add_argument("path", nargs="?", help="Folder to watch")
     sub.add_parser("quarantine", help="List/restore quarantined files (TODO)")
-    sub.add_parser("history", help="View past scans from SQLite (TODO)")
     sub.add_parser("update", help="Download updated hash signatures (TODO)")
     return p
 
@@ -69,6 +76,33 @@ def cmd_scan(args: argparse.Namespace) -> int:
         f"\nscanned {result.files_scanned} file(s) in {result.duration_sec:.3f}s "
         f"({result.skipped} skipped, {len(flagged)} flagged)"
     )
+
+    if args.json:
+        write_json(result, args.json)
+        print(f"saved json report: {args.json}")
+    if args.html:
+        write_html(result, args.html)
+        print(f"saved html report: {args.html}")
+    if args.save:
+        db_path = cfg["paths"]["history_db"]
+        scan_id = save_scan(db_path, result)
+        print(f"saved scan #{scan_id} to history: {db_path}")
+    return 0
+
+
+def cmd_history(args: argparse.Namespace) -> int:
+    cfg = _prepare_config(args.config)
+    rows = recent_scans(cfg["paths"]["history_db"], limit=args.limit)
+    if not rows:
+        print("no scan history yet")
+        return 0
+
+    for row in rows:
+        print(
+            f"#{row['id']}  {row['ran_at']}  {row['target']}  "
+            f"scanned={row['files_scanned']} skipped={row['skipped']} "
+            f"flagged={row['flagged']} ({row['duration_sec']:.3f}s)"
+        )
     return 0
 
 
@@ -99,11 +133,12 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_scan(args)
     if args.command == "info":
         return cmd_info(args)
+    if args.command == "history":
+        return cmd_history(args)
 
     todo_map = {
         "watch": "sentinel/watcher.py",
         "quarantine": "sentinel/quarantine.py",
-        "history": "sentinel/history.py",
         "update": "sentinel/updater.py",
     }
     target_mod = todo_map[args.command]
