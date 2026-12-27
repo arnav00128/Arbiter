@@ -1,7 +1,7 @@
 # Arbiter
 
 A simplified, user-mode antivirus scanner written in **Rust + Python**.
-This is a stripped-down student-project version of [sentinel-antivirus](https://github.com/mukti-sys/sentinel-antivirus)
+This is a stripped-down student-project version of [sentinel-antivirus]()
 with no kernel minifilter, no ML model, and no OS-specific ETW/fanotify sensors.
 
 Currently **about halfway done** — on-demand static scanning works, and the phase 2
@@ -11,7 +11,7 @@ optional GUI) are intentionally left as stubs.
 ## Layout
 
 ```text
-crates/sentinel_core/   Rust library compiled to cdylib for hashing, entropy, PE checks
+crates/sentinel_core/   Rust library compiled to cdylib for hashing, entropy,  checks
 sentinel/               Python CLI and scan engine (uses ctypes to call Rust, with fallback)
 data/hashes.txt         Local SHA-256 / MD5 blocklist (Loki-style `hash;score;label`)
 rules/                  Optional YARA rules
