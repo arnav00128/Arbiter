@@ -29,14 +29,14 @@ Done (working):
 - `sentinel/scoring.py` — diminishing-returns risk score (`clean` / `notice` / `warning` / `alert`)
 - `sentinel/yara_scan.py` — optional `yara-python` wrapper
 - `sentinel/scanner.py` — recursive on-demand file/folder scanner
-- `sentinel/cli.py` — `scan` and `info` commands
+- `sentinel/cli.py` — `scan`, `info`, and `history` commands
+- `sentinel/history.py` — store past scan runs in SQLite
+- `sentinel/reporter.py` — JSON / HTML scan reports
 
 Still to do (phase 2):
 - `crates/sentinel_core/src/walker.rs` — finish `rayon` parallel scan + export callback to Python
 - `sentinel/quarantine.py` — SQLite-tracked quarantine vault (move, restore, confirmed delete)
 - `sentinel/watcher.py` — real-time folder monitoring with `watchdog`
-- `sentinel/history.py` — store past scan runs in SQLite
-- `sentinel/reporter.py` — JSON / HTML scan reports
 - `sentinel/updater.py` — pull recent SHA-256 hashes from MalwareBazaar
 - Simple Tkinter / PyQt / web UI (optional)
 
@@ -62,6 +62,8 @@ Run:
 python -m sentinel info
 python -m sentinel scan ./samples
 python -m sentinel scan ./samples --all --no-yara
+python -m sentinel scan ./samples --json report.json --html report.html --save
+python -m sentinel history
 pytest
 ```
 
